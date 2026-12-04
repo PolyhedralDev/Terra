@@ -102,7 +102,7 @@ val runServer = tasks.register<JavaExec>("runServer") {
     classpath(allayServer)
     mainClass.set("org.allaymc.server.Allay")
     standardInput = System.`in`
-    jvmArgs("-Dfile.encoding=UTF-8", "-Xmx4G")
+    jvmArgs("-Dfile.encoding=UTF-8", "-Xms8G", "-Xmx8G", "-XX:+UseZGC")
 }
 
 gradle.projectsEvaluated {

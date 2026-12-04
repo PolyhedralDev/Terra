@@ -19,11 +19,14 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.TreeMap;
+
+import com.dfsek.terra.allay.delegate.AllayBlockState;
 
 
 /**
@@ -37,6 +40,7 @@ public final class Mapping {
 
     private static final Map<String, Map<String, String>> JE_BLOCK_DEFAULT_PROPERTIES = new HashMap<>();
     private static final Map<BlockState, JeBlockState> BE_BLOCK_STATE_TO_JE = new HashMap<>();
+    private static final Map<BlockState, AllayBlockState> BE_BLOCK_STATE_TO_TERRA = new IdentityHashMap<>();
     private static final Map<Integer, BlockState> JE_BLOCK_STATE_HASH_TO_BE = new HashMap<>();
     private static final Map<String, ItemType<?>> JE_ITEM_ID_TO_BE = new HashMap<>();
     private static final Map<String, Integer> JE_BIOME_ID_TO_BE = new HashMap<>();
@@ -44,14 +48,18 @@ public final class Mapping {
     private static final BlockState BE_AIR_STATE = BlockTypes.AIR.getDefaultState();
 
     public static void init() {
-        if(!initBlockStateMapping()) error();
         if(!initJeBlockDefaultProperties()) error();
+        if(!initBlockStateMapping()) error();
         if(!initItemMapping()) error();
         if(!initBiomeMapping()) error();
     }
 
     public static JeBlockState blockStateBeToJe(BlockState beBlockState) {
         return BE_BLOCK_STATE_TO_JE.get(beBlockState);
+    }
+
+    public static AllayBlockState blockStateBeToTerra(BlockState beBlockState) {
+        return BE_BLOCK_STATE_TO_TERRA.getOrDefault(beBlockState, AllayBlockState.AIR);
     }
 
     public static BlockState blockStateJeToBe(JeBlockState jeBlockState) {
@@ -161,6 +169,9 @@ public final class Mapping {
                 BE_BLOCK_STATE_TO_JE.put(beState, jeState);
                 JE_BLOCK_STATE_HASH_TO_BE.put(jeState.getHash(), beState);
             });
+            BE_BLOCK_STATE_TO_JE.forEach((beState, jeState) ->
+                BE_BLOCK_STATE_TO_TERRA.put(beState, new AllayBlockState(beState, jeState)));
+            BE_BLOCK_STATE_TO_TERRA.put(BE_AIR_STATE, AllayBlockState.AIR);
         } catch(IOException e) {
             TerraAllayPlugin.instance.getPluginLogger().error("Failed to load blocks mapping", e);
             return false;

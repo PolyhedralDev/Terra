@@ -150,12 +150,15 @@ public class AllayGeneratorWrapper implements GeneratorWrapper {
             );
             int minHeight = context.getDimensionType().getMinHeight();
             int maxHeight = context.getDimensionType().getMaxHeight();
+            int baseX = chunkX << 4;
+            int baseZ = chunkZ << 4;
             for(int x = 0; x < 16; x++) {
-                for(int y = minHeight; y < maxHeight; y++) {
-                    for(int z = 0; z < 16; z++) {
+                for(int z = 0; z < 16; z++) {
+                    var column = biomeProvider.getColumn(baseX + x, baseZ + z, seed, minHeight, maxHeight + 1);
+                    for(int y = minHeight; y <= maxHeight; y++) {
                         chunk.setBiome(
                             x, y, z,
-                            (BiomeType) biomeProvider.getBiome(chunkX * 16 + x, y, chunkZ * 16 + z, seed).getPlatformBiome().getHandle()
+                            (BiomeType) column.get(y).getPlatformBiome().getHandle()
                         );
                     }
                 }
