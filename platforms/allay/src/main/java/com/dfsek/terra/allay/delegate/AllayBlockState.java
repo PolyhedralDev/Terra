@@ -14,14 +14,16 @@ import com.dfsek.terra.api.block.state.properties.Property;
 public final class AllayBlockState implements com.dfsek.terra.api.block.state.BlockState {
 
     public static final AllayBlockState AIR = new AllayBlockState(BlockTypes.AIR.getDefaultState(),
-        JeBlockState.fromString("minecraft:air"));
+        JeBlockState.fromString("minecraft:air", false));
 
     private final BlockState allayBlockState;
+    private final AllayBlockType blockType;
     private final JeBlockState jeBlockState;
     private final boolean containsWater;
 
     public AllayBlockState(BlockState allayBlockState, JeBlockState jeBlockState) {
         this.allayBlockState = allayBlockState;
+        this.blockType = new AllayBlockType(allayBlockState.getBlockType());
         this.jeBlockState = jeBlockState;
         this.containsWater = "true".equals(jeBlockState.getPropertyValue("waterlogged"));
     }
@@ -49,7 +51,7 @@ public final class AllayBlockState implements com.dfsek.terra.api.block.state.Bl
 
     @Override
     public BlockType getBlockType() {
-        return new AllayBlockType(allayBlockState.getBlockType());
+        return blockType;
     }
 
     @Override

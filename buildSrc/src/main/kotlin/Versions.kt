@@ -81,13 +81,14 @@ object Versions {
     }
     
     object Allay {
-        const val api = "0.28.0"
-        const val gson = "2.13.2"
-        
-        const val mappings = "0c2ac22"
-        const val mappingsGenerator = "3742321"
-        
-        const val mcmeta = "805b8ac"
+        const val api = "0.31.0"
+        const val server = "0.16.0"
+        const val gson = "2.15.0"
+
+        const val mappingsGeneratorVersion = "2.1.1"
+        const val mappingsGeneratorRelease = "$mappingsGeneratorVersion-build.1"
+
+        const val mcmeta = "d96c75f"
     }
     
     object Minestom {
