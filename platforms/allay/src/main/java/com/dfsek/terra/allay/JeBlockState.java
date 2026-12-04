@@ -16,7 +16,7 @@ public class JeBlockState {
 
     protected int hash = Integer.MAX_VALUE;
 
-    private JeBlockState(String data) {
+    private JeBlockState(String data, boolean completeMissingProperties) {
         // TODO: support block state with nbt (identifier[properties]{nbt}), for now we just ignore it
         int braceIndex = data.indexOf('{');
         if(braceIndex != -1) {
@@ -38,7 +38,9 @@ public class JeBlockState {
                 properties.put(tmp.substring(0, index), tmp.substring(index + 1));
             }
         }
-        completeMissingProperties();
+        if(completeMissingProperties) {
+            completeMissingProperties();
+        }
     }
 
     private JeBlockState(String identifier, TreeMap<String, String> properties) {
@@ -47,11 +49,19 @@ public class JeBlockState {
     }
 
     public static JeBlockState fromString(String data) {
-        return new JeBlockState(data);
+        return new JeBlockState(data, true);
+    }
+
+    public static JeBlockState fromString(String data, boolean completeMissingProperties) {
+        return new JeBlockState(data, completeMissingProperties);
     }
 
     public static JeBlockState create(String identifier, TreeMap<String, String> properties) {
         return new JeBlockState(identifier, properties);
+    }
+
+    public String getIdentifier() {
+        return identifier;
     }
 
     public String getPropertyValue(String key) {
