@@ -43,8 +43,7 @@ public record AllayServerWorld(AllayGeneratorWrapper allayGeneratorWrapper, Dime
 
     @Override
     public BlockState getBlockState(int x, int y, int z) {
-        org.allaymc.api.block.type.BlockState allayBlockState = allayDimension.getBlockState(x, y, z);
-        return new AllayBlockState(allayBlockState, Mapping.blockStateBeToJe(allayBlockState));
+        return Mapping.blockStateBeToTerra(allayDimension.getBlockState(x, y, z));
     }
 
     @Override

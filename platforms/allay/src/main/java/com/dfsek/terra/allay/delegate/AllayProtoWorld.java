@@ -26,23 +26,6 @@ public record AllayProtoWorld(AllayServerWorld allayServerWorld, OtherChunkAcces
     private static final org.allaymc.api.block.type.BlockState WATER = BlockTypes.WATER.ofState(
         BlockPropertyTypes.LIQUID_DEPTH.createValue(0));
 
-    // TODO: use method in OtherChunkAccessibleContext directly after bumped allay-api version to 0.14.0
-    private static org.allaymc.api.blockentity.BlockEntity getBlockEntity(OtherChunkAccessibleContext context, int x, int y, int z) {
-        var currentChunk = context.getCurrentChunk();
-        var currentChunkX = currentChunk.getX();
-        var currentChunkZ = currentChunk.getZ();
-        var dimensionType = currentChunk.getDimensionType();
-
-        if(x >= currentChunkX * 16 && x < currentChunkX * 16 + 16 &&
-           z >= currentChunkZ * 16 && z < currentChunkZ * 16 + 16 &&
-           y >= dimensionType.getMinHeight() && y <= dimensionType.getMaxHeight()) {
-            return currentChunk.getBlockEntity(x & 15, y, z & 15);
-        } else {
-            var chunk = context.getChunkSource().getChunk(x >> 4, z >> 4);
-            return chunk == null ? null : chunk.getBlockEntity(x & 15, y, z & 15);
-        }
-    }
-
     @Override
     public int centerChunkX() {
         return context.getCurrentChunk().getX();
@@ -74,8 +57,7 @@ public record AllayProtoWorld(AllayServerWorld allayServerWorld, OtherChunkAcces
 
     @Override
     public BlockState getBlockState(int x, int y, int z) {
-        org.allaymc.api.block.type.BlockState blockState = context.getBlockState(x, y, z);
-        return new AllayBlockState(blockState, Mapping.blockStateBeToJe(blockState));
+        return Mapping.blockStateBeToTerra(context.getBlockState(x, y, z));
     }
 
     @Override
@@ -85,7 +67,7 @@ public record AllayProtoWorld(AllayServerWorld allayServerWorld, OtherChunkAcces
 
     @Override
     public BlockEntity getBlockEntity(int x, int y, int z) {
-        return new AllayBlockEntity(getBlockEntity(context, x, y, z));
+        return new AllayBlockEntity(context.getBlockEntity(x, y, z));
     }
 
     @Override

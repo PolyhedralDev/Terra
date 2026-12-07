@@ -19,11 +19,14 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.TreeMap;
+
+import com.dfsek.terra.allay.delegate.AllayBlockState;
 
 
 /**
@@ -37,6 +40,7 @@ public final class Mapping {
 
     private static final Map<String, Map<String, String>> JE_BLOCK_DEFAULT_PROPERTIES = new HashMap<>();
     private static final Map<BlockState, JeBlockState> BE_BLOCK_STATE_TO_JE = new HashMap<>();
+    private static final Map<BlockState, AllayBlockState> BE_BLOCK_STATE_TO_TERRA = new IdentityHashMap<>();
     private static final Map<Integer, BlockState> JE_BLOCK_STATE_HASH_TO_BE = new HashMap<>();
     private static final Map<String, ItemType<?>> JE_ITEM_ID_TO_BE = new HashMap<>();
     private static final Map<String, Integer> JE_BIOME_ID_TO_BE = new HashMap<>();
@@ -44,14 +48,18 @@ public final class Mapping {
     private static final BlockState BE_AIR_STATE = BlockTypes.AIR.getDefaultState();
 
     public static void init() {
-        if(!initBlockStateMapping()) error();
         if(!initJeBlockDefaultProperties()) error();
+        if(!initBlockStateMapping()) error();
         if(!initItemMapping()) error();
         if(!initBiomeMapping()) error();
     }
 
     public static JeBlockState blockStateBeToJe(BlockState beBlockState) {
         return BE_BLOCK_STATE_TO_JE.get(beBlockState);
+    }
+
+    public static AllayBlockState blockStateBeToTerra(BlockState beBlockState) {
+        return BE_BLOCK_STATE_TO_TERRA.getOrDefault(beBlockState, AllayBlockState.AIR);
     }
 
     public static BlockState blockStateJeToBe(JeBlockState jeBlockState) {
@@ -150,15 +158,20 @@ public final class Mapping {
                 return false;
             }
 
-            Map<String, List<BlockMapping>> root = from(stream, new TypeToken<>() {
+            Map<String, BlockMapping> mappings = from(stream, new TypeToken<>() {
             });
-            List<BlockMapping> mappings = root.get("mappings");
-            mappings.forEach(mapping -> {
-                JeBlockState jeState = createJeBlockState(mapping.javaState());
-                BlockState beState = createBeBlockState(mapping.bedrockState());
+            mappings.forEach((javaStateStr, mapping) -> {
+                if(mapping == null) {
+                    return;
+                }
+                JeBlockState jeState = JeBlockState.fromString(javaStateStr, false);
+                BlockState beState = createBeBlockState(jeState, mapping);
                 BE_BLOCK_STATE_TO_JE.put(beState, jeState);
                 JE_BLOCK_STATE_HASH_TO_BE.put(jeState.getHash(), beState);
             });
+            BE_BLOCK_STATE_TO_JE.forEach((beState, jeState) ->
+                BE_BLOCK_STATE_TO_TERRA.put(beState, new AllayBlockState(beState, jeState)));
+            BE_BLOCK_STATE_TO_TERRA.put(BE_AIR_STATE, AllayBlockState.AIR);
         } catch(IOException e) {
             TerraAllayPlugin.instance.getPluginLogger().error("Failed to load blocks mapping", e);
             return false;
@@ -188,15 +201,13 @@ public final class Mapping {
         return true;
     }
 
-    private static JeBlockState createJeBlockState(BlockMapping.JavaState state) {
-        Map<String, String> properties = state.properties() == null ? Map.of() : state.properties();
-        return JeBlockState.create(state.name(), new TreeMap<>(properties));
-    }
-
-    private static BlockState createBeBlockState(BlockMapping.BedrockState state) {
-        BlockStateGetter.Getter getter = BlockStateGetter.name("minecraft:" + state.bedrockId());
-        if(state.state() != null) {
-            convertValueType(state.state()).forEach(getter::property);
+    private static BlockState createBeBlockState(JeBlockState jeState, BlockMapping mapping) {
+        String bedrockId = mapping.bedrockId() == null
+            ? jeState.getIdentifier()
+            : (mapping.bedrockId().contains(":") ? mapping.bedrockId() : "minecraft:" + mapping.bedrockId());
+        BlockStateGetter.Getter getter = BlockStateGetter.name(bedrockId);
+        if(mapping.state() != null) {
+            convertValueType(mapping.state()).forEach(getter::property);
         }
         return getter.blockState();
     }
@@ -237,28 +248,12 @@ public final class Mapping {
 
 
     public record BlockMapping(
-        @SerializedName("java_state")
-        BlockMapping.JavaState javaState,
-        @SerializedName("bedrock_state")
-        BlockMapping.BedrockState bedrockState
+        @Nullable
+        @SerializedName("bedrock_identifier")
+        String bedrockId,
+        @Nullable
+        Map<String, Object> state
     ) {
-        public record JavaState(
-            @SerializedName("Name")
-            String name,
-            @Nullable
-            @SerializedName("Properties")
-            Map<String, String> properties
-        ) {
-        }
-
-
-        public record BedrockState(
-            @SerializedName("bedrock_identifier")
-            String bedrockId,
-            @Nullable
-            Map<String, Object> state
-        ) {
-        }
     }
 
 

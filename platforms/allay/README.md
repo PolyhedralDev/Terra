@@ -2,8 +2,7 @@
 
 ## Resource files
 
-Current mapping version: JE 26.1.2 to BE 26.1
+Current mapping version: JE 26.3 to BE 1.26.60
 
-- `mapping/biomes.json` and `mapping/items.json` are obtained from [GeyserMC/mappings](https://github.com/GeyserMC/mappings).
-- `mapping/blocks.json` is obtained from [GeyserMC/mappings-generator](https://github.com/GeyserMC/mappings-generator) (path: `https://github.com/GeyserMC/mappings-generator/blob/master/generator_blocks.json`).
+- `mapping/biomes.json`, `mapping/items.json`, and `mapping/blocks.json` (`data/blocks_debug.json`) are obtained from [GeyserMC/mappings-generator](https://github.com/GeyserMC/mappings-generator/releases) (`mappings-v<version>-full.zip`).
 - `je_blocks.json` is obtained from [misode/mcmeta](https://github.com/misode/mcmeta) (path: `https://github.com/misode/mcmeta/blob/<version>-summary/blocks/data.json`).
