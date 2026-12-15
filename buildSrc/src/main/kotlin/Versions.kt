@@ -91,6 +91,6 @@ object Versions {
     }
     
     object Minestom {
-        const val minestom = "26_3-SNAPSHOT"
+        const val minestom = "2026.12.14a-26.4"
     }
 }

@@ -77,7 +77,13 @@ public class MinestomChunkGeneratorWrapper implements Generator, GeneratorWrappe
                             );
 
                             int registryId = userDefinedBiome.registryId();
-                            biomes.set(relativeX / 4, relativeY / 4, relativeZ / 4, registryId);
+                            for(int dx = 0; dx < 4; dx++) {
+                                for(int dy = 0; dy < 4; dy++) {
+                                    for(int dz = 0; dz < 4; dz++) {
+                                        biomes.set(relativeX + dx, relativeY + dy, relativeZ + dz, registryId);
+                                    }
+                                }
+                            }
                         }
                     }
                 }
