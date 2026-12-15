@@ -30,7 +30,7 @@ public class MinestomEnchantment implements Enchantment {
 
     @Override
     public boolean canEnchantItem(ItemStack itemStack) {
-        return delegate.supportedItems().contains((Material) itemStack.getType().getHandle());
+        return delegate.supportedItems().contains(Material.staticRegistry(), ((Material) itemStack.getType().getHandle()));
     }
 
     @Override
@@ -42,7 +42,7 @@ public class MinestomEnchantment implements Enchantment {
         try {
             DynamicRegistry<net.minestom.server.item.enchant.Enchantment> registry = MinecraftServer.getEnchantmentRegistry();
             RegistryKey<net.minestom.server.item.enchant.Enchantment> otherKey = registry.getKey(otherDelegate);
-            return delegate.exclusiveSet().contains(otherKey);
+            return delegate.exclusiveSet().contains(registry, otherKey);
         } catch(Exception e) {
             // If the key approach fails, fall back to a more basic implementation
             String otherId = ((MinestomEnchantment) other).id;
